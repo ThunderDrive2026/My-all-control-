@@ -5,6 +5,9 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.graphics.BitmapFactory
+import android.graphics.Color
+import android.graphics.drawable.BitmapDrawable
 import android.net.Uri
 import android.os.BatteryManager
 import android.os.Bundle
@@ -22,6 +25,10 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var b: ActivityMainBinding
     private val handler = Handler(Looper.getMainLooper())
+
+    private val prefs by lazy {
+        getSharedPreferences("all_control_settings", MODE_PRIVATE)
+    }
 
     private val tick = object : Runnable {
         override fun run() {
@@ -57,6 +64,8 @@ class MainActivity : AppCompatActivity() {
         b = ActivityMainBinding.inflate(layoutInflater)
         setContentView(b.root)
 
+        applySavedAppearance()
+
         b.btnYoutube.setOnClickListener {
             openApp(
                 "com.google.android.youtube",
@@ -90,7 +99,6 @@ class MainActivity : AppCompatActivity() {
             )
         }
 
-        // Buka Settings khas ALL CONTROL
         b.btnSettings.setOnClickListener {
             startActivity(
                 Intent(this, SettingsActivity::class.java)
@@ -107,6 +115,8 @@ class MainActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
 
+        applySavedAppearance()
+
         registerReceiver(
             batteryReceiver,
             IntentFilter(Intent.ACTION_BATTERY_CHANGED)
@@ -120,6 +130,76 @@ class MainActivity : AppCompatActivity() {
 
         unregisterReceiver(batteryReceiver)
         handler.removeCallbacks(tick)
+    }
+
+    private fun applySavedAppearance() {
+        val theme = prefs.getString("theme", "Hyper Black")
+        val darkMode = prefs.getBoolean("dark_mode", true)
+        val wallpaper = prefs.getString("wallpaper_uri", null)
+
+        val backgroundColor: Int
+        val accentColor: Int
+        val textColor: Int
+
+        when (theme) {
+            "Electric Blue" -> {
+                backgroundColor = if (darkMode) {
+                    Color.rgb(5, 12, 28)
+                } else {
+                    Color.rgb(225, 239, 255)
+                }
+                accentColor = Color.rgb(0, 145, 255)
+            }
+
+            "Racing Red" -> {
+                backgroundColor = if (darkMode) {
+                    Color.rgb(25, 5, 8)
+                } else {
+                    Color.rgb(255, 232, 232)
+                }
+                accentColor = Color.rgb(255, 45, 55)
+            }
+
+            else -> {
+                backgroundColor = if (darkMode) {
+                    Color.rgb(12, 12, 16)
+                } else {
+                    Color.rgb(240, 240, 240)
+                }
+                accentColor = Color.rgb(190, 190, 200)
+            }
+        }
+
+        textColor = if (darkMode) Color.WHITE else Color.BLACK
+
+        b.root.setBackgroundColor(backgroundColor)
+
+        b.txtTitle.setTextColor(accentColor)
+        b.txtClock.setTextColor(textColor)
+        b.txtAmPm.setTextColor(textColor)
+        b.txtDate.setTextColor(textColor)
+        b.txtDateTop.setTextColor(textColor)
+        b.txtBattery.setTextColor(textColor)
+        b.txtTemp.setTextColor(textColor)
+
+        if (!wallpaper.isNullOrEmpty()) {
+            try {
+                val uri = Uri.parse(wallpaper)
+
+                contentResolver.openInputStream(uri)?.use { stream ->
+                    val bitmap = BitmapFactory.decodeStream(stream)
+
+                    if (bitmap != null) {
+                        b.root.background = BitmapDrawable(
+                            resources,
+                            bitmap
+                        )
+                    }
+                }
+            } catch (e: Exception) {
+                b.root.setBackgroundColor(backgroundColor)
+            }
+        }
     }
 
     private fun updateClock() {
@@ -152,7 +232,9 @@ class MainActivity : AppCompatActivity() {
             )
         } else {
             Toast.makeText(
-                this, "App belum dipasang", Toast.LENGTH_SHORT
+                this,
+                "App belum dipasang",
+                Toast.LENGTH_SHORT
             ).show()
         }
     }
