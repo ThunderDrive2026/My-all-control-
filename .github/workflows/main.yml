@@ -11,6 +11,27 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Susun fail
+        run: |
+          M=app/src/main
+          J=$M/java/com/allcontrol/launcher
+          mkdir -p $J $M/res/layout $M/res/drawable $M/res/values
+          letak() { f=$(find . -type f -name "$1" ! -path "./$2/*" | head -n 1); test -n "$f" && cp "$f" "$2/$3"; }
+          letak MainActivity.kt $J MainActivity.kt
+          letak AppDrawerActivity.kt $J AppDrawerActivity.kt
+          letak AppAdapter.kt $J AppAdapter.kt
+          letak activity_main.xml $M/res/layout activity_main.xml
+          letak activity_drawer.xml $M/res/layout activity_drawer.xml
+          letak item_app.xml $M/res/layout item_app.xml
+          letak bg_button.xml $M/res/drawable bg_button.xml
+          letak bg_button_red.xml $M/res/drawable bg_button_red.xml
+          letak bg_gauge.xml $M/res/drawable bg_gauge.xml
+          letak bg_clock_ring.xml $M/res/drawable bg_clock_ring.xml
+          letak Colors.xml $M/res/values colors.xml
+          cp "$(grep -rl 'name="HomeButton"' --include=themes.xml app/app)" $M/res/values/themes.xml
+          mv app/Build.gradle.kts app/build.gradle.kts
+          echo 'dependencies { implementation("androidx.constraintlayout:constraintlayout:2.1.4") }' >> app/build.gradle.kts
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
