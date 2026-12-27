@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="hyper_black">#050608</color>
+    <color name="carbon_dark">#0D0F14</color>
+    <color name="panel">#12151C</color>
+    <color name="neon_blue">#2F8CFF</color>
+    <color name="neon_red">#FF2A2A</color>
+    <color name="chrome">#DDE3EA</color>
+    <color name="chrome_dim">#8A93A0</color>
+</resources>
