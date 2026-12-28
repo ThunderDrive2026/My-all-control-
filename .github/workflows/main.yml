@@ -50,6 +50,9 @@ jobs:
 
           echo 'dependencies { implementation("androidx.constraintlayout:constraintlayout:2.1.4") }' >> app/build.gradle.kts
 
+      - name: Pasang tema
+        run: unzip -o tema.zip
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
